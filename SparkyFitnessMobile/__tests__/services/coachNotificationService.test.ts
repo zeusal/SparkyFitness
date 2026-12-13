@@ -200,6 +200,20 @@ describe('coachNotificationText', () => {
     ).toBe('Message 1');
   });
 
+  it('says the share of the target in a weekly review is intake against it', () => {
+    expect(
+      coachNotificationText(
+        message(1, {
+          builtin_key: 'weekly_review',
+          template_key: 'coaches.templates.weekly_review.weekly',
+          template_params: { followed_target_percent: 109, days_logged: 12 },
+        })
+      ).body
+    ).toBe(
+      'On average you ate about 109% of your daily calorie target over 12 logged days.'
+    );
+  });
+
   it('falls back to the written text for a template this app does not know', () => {
     expect(
       coachNotificationText(

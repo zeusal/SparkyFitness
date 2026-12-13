@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { useAuiState } from '@assistant-ui/react';
 import {
-  coachTemplateKey,
   coachTemplateText,
+  coachTranslationKey,
   readChatCoachMessage,
 } from '@workspace/shared';
 
@@ -19,7 +19,7 @@ export function useCoachTemplateText(): string | null {
       : null;
   if (!coach?.templateKey) return null;
   return coachTemplateText(
-    t(coachTemplateKey(coach.templateKey, coach.templateParams), {
+    t(coachTranslationKey(coach.templateKey, coach.templateParams), {
       ...coach.templateParams,
       defaultValue: '',
     })

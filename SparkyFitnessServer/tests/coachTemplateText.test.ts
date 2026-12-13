@@ -1,8 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { coachTemplateKey, coachTemplateText } from '@workspace/shared';
+import {
+  coachTemplateKey,
+  coachTemplateText,
+  coachTranslationKey,
+} from '@workspace/shared';
 
 const WEEKLY = 'coaches.templates.weekly_review.weekly';
+const WEEKLY_INTAKE = 'coaches.templates.weekly_review.weekly_intake';
 const WEEKLY_NO_TARGET = 'coaches.templates.weekly_review.weekly_no_target';
 
 describe('coachTemplateKey', () => {
@@ -36,6 +41,38 @@ describe('coachTemplateKey', () => {
     expect(coachTemplateKey('coaches.templates.custom.weekly', {})).toBe(
       'coaches.templates.custom.weekly'
     );
+  });
+});
+
+describe('coachTranslationKey', () => {
+  it('shows a weekly review with a share of the target under its new wording', () => {
+    // Saved as `weekly` by this server and older ones alike.
+    expect(
+      coachTranslationKey(WEEKLY, {
+        days_logged: 12,
+        followed_target_percent: 109,
+      })
+    ).toBe(WEEKLY_INTAKE);
+  });
+
+  it('shows one without a share of the target under the no-target text', () => {
+    expect(coachTranslationKey(WEEKLY, { days_logged: 6 })).toBe(
+      WEEKLY_NO_TARGET
+    );
+    expect(coachTranslationKey(WEEKLY_NO_TARGET, { days_logged: 6 })).toBe(
+      WEEKLY_NO_TARGET
+    );
+  });
+
+  it('leaves every other text alone', () => {
+    expect(
+      coachTranslationKey('coaches.templates.nutrition.protein_low', {
+        protein_pct_of_goal: 42,
+      })
+    ).toBe('coaches.templates.nutrition.protein_low');
+    expect(
+      coachTranslationKey('coaches.templates.daily_outlook.outlook.easy', {})
+    ).toBe('coaches.templates.daily_outlook.outlook.easy');
   });
 });
 
@@ -76,19 +113,45 @@ describe('weekly review texts', () => {
     (path) =>
       JSON.parse(
         readFileSync(new URL(path, new URL('../', import.meta.url)), 'utf8')
-      ) as {
-        coaches: { templates: { weekly_review: Record<string, string> } };
+      ) as Record<string, unknown>
+  );
+  const textAt = (catalog: Record<string, unknown>, key: string) =>
+    key
+      .split('.')
+      .reduce<unknown>(
+        (node, part) =>
+          node && typeof node === 'object'
+            ? (node as Record<string, unknown>)[part]
+            : undefined,
+        catalog
+      );
+  const quoted = (text: string) =>
+    [...text.matchAll(/\{\{\s*([\w.]+)/g)].map((match) => match[1]).sort();
+
+  it.each([
+    [
+      'with a target',
+      { days_logged: 12, followed_target_percent: 109 },
+      ['days_logged', 'followed_target_percent'],
+    ],
+    ['without a target', { days_logged: 6 }, ['days_logged']],
+  ])(
+    'has the text both apps show for a review %s, quoting only what it carries',
+    (_kind, params, names) => {
+      const key = coachTranslationKey(WEEKLY, params);
+      for (const catalog of catalogs) {
+        const text = textAt(catalog, key);
+        expect(typeof text).toBe('string');
+        expect(quoted(text as string)).toEqual(names);
       }
+    }
   );
 
-  it('has the sibling text in both apps, quoting only what such a message carries', () => {
+  it('says what the share is: intake against the target, not days kept', () => {
     for (const catalog of catalogs) {
-      const texts = catalog.coaches.templates.weekly_review;
-      expect(texts.weekly).toContain('{{followed_target_percent}}');
-      const names = [
-        ...(texts.weekly_no_target ?? '').matchAll(/\{\{\s*([\w.]+)/g),
-      ].map((match) => match[1]);
-      expect(names).toEqual(['days_logged']);
+      const text = textAt(catalog, WEEKLY_INTAKE) as string;
+      expect(text).toContain('{{followed_target_percent}}% of your daily');
+      expect(text).not.toMatch(/followed your target/i);
     }
   });
 });

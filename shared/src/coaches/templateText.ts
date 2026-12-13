@@ -8,11 +8,20 @@ const TEXT_WITHOUT_FACT: Record<string, { fact: string; key: string }> = {
   },
 };
 
+/** Fixed texts the apps show under a new key because their wording changed
+ * and the translations of the old wording no longer fit. Until a language is
+ * translated again it shows the English text. The server keeps saving the old
+ * key, which older app builds still translate with their own catalog. */
+const RENAMED_TEXT: Record<string, string> = {
+  // `weekly` read the share as how much of the week the target was kept; it
+  // is the average intake as a percent of the target.
+  'coaches.templates.weekly_review.weekly':
+    'coaches.templates.weekly_review.weekly_intake',
+};
+
 /**
- * The key of the fixed text a coach message is shown with: its own, or the
- * sibling text when the usual one quotes a number the message lacks. The
- * server stores the result; the apps ask too, because older messages saved
- * the usual key without the number.
+ * The key a coach's fixed message is saved with: its own, or the sibling text
+ * when the usual one quotes a number the message lacks.
  */
 export function coachTemplateKey(
   key: string,
@@ -22,6 +31,18 @@ export function coachTemplateKey(
   if (!sibling) return key;
   const value = params?.[sibling.fact];
   return value === undefined || value === null ? sibling.key : key;
+}
+
+/**
+ * The key the apps translate a saved coach message with. Messages saved
+ * before a sibling or a new wording existed get them too.
+ */
+export function coachTranslationKey(
+  key: string,
+  params: Record<string, unknown> | null | undefined
+): string {
+  const saved = coachTemplateKey(key, params);
+  return RENAMED_TEXT[saved] ?? saved;
 }
 
 /**

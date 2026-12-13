@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import {
-  coachTemplateKey,
   coachTemplateText,
+  coachTranslationKey,
   isFeatureEnabled,
   type CoachUnreadMessages,
 } from '@workspace/shared';
@@ -77,7 +77,7 @@ export function coachNotificationText(message: CoachUnreadMessages[number]): {
     // i18n-audit-ignore-next-line dynamic-i18n-key -- keys come from the shared coach catalog.
     i18n.t(`coaches.names.${key}`, { defaultValue: key.replace(/_/g, ' ') });
   if (!message.template_key) return { title, body: message.text };
-  const templateKey = coachTemplateKey(
+  const templateKey = coachTranslationKey(
     message.template_key,
     message.template_params
   );

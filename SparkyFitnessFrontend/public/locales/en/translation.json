@@ -12761,7 +12761,7 @@
         }
       },
       "weekly_review": {
-        "weekly": "Your week: you followed your target on about {{followed_target_percent}}% of it over {{days_logged}} logged days.",
+        "weekly_intake": "On average you ate about {{followed_target_percent}}% of your daily calorie target over {{days_logged}} logged days.",
         "weekly_no_target": "No daily calorie target is set, so there is nothing to compare your {{days_logged}} logged days with. Set one to see how closely you follow it."
       },
       "training": {

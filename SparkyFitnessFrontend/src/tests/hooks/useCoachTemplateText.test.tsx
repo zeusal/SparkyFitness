@@ -51,15 +51,15 @@ describe('useCoachTemplateText', () => {
     ).toBeInTheDocument();
   });
 
-  it('fills in the share of the target when the message carries it', () => {
+  it('says the share of the target is intake against it, not days kept', () => {
     mockMessage = weeklyReview({
       templateKey: 'coaches.templates.weekly_review.weekly',
-      templateParams: { followed_target_percent: 92, days_logged: 6 },
+      templateParams: { followed_target_percent: 109, days_logged: 12 },
     });
     render(<TemplateText />);
     expect(
       screen.getByText(
-        'Your week: you followed your target on about 92% of it over 6 logged days.'
+        'On average you ate about 109% of your daily calorie target over 12 logged days.'
       )
     ).toBeInTheDocument();
   });
